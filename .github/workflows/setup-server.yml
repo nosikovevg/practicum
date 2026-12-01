@@ -1,0 +1,25 @@
+name: Setup Server and Add SSH Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Установка sshpass на раннер
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Настройка сервера по SSH
+        env:
+          SSHPASS: ${{ secrets.PASSWORD }}
+          PUB_KEY: ${{ secrets.PUBLIC_KEY }}
+        run: |
+          sshpass -e ssh -o StrictHostKeyChecking=no root@${{ secrets.HOST }} "
+            apt-get update && \
+            apt-get install -y nano && \
+            mkdir -p /root/.ssh && \
+            chmod 700 /root/.ssh && \
+            echo '$PUB_KEY' >> /root/.ssh/authorized_keys && \
+            chmod 600 /root/.ssh/authorized_keys
+          "

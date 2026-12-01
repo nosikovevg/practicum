@@ -1,0 +1,25 @@
+name: Check and Install rsync via SSH Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-rsync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Подготовка SSH-ключа
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      - name: Проверка и установка rsync по SSH
+        run: |
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no root@${{ secrets.HOST }} "
+            if ! command -v rsync &> /dev/null; then
+              echo 'rsync не найден. Устанавливаем...'
+              apt-get update && apt-get install -y rsync
+            else
+              echo 'rsync уже установлен'
+            fi
+          "
