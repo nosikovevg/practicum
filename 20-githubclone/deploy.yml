@@ -1,0 +1,58 @@
+---
+- name: Установка Nginx и деплой сайта
+  hosts: webservers
+  become: yes
+  vars:
+    site_dir: /var/www/trur
+
+  tasks:
+    - name: Обновление кэша apt и установка Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Создание директории для сайта
+      file:
+        path: "{{ site_dir }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: Копирование файлов сайта на сервер
+      copy:
+        src: index.html
+        dest: "{{ site_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Настройка виртуального хоста Nginx
+      copy:
+        dest: /etc/nginx/sites-available/default
+        content: |
+          server {
+              listen 80 default_server;
+              listen [::]:80 default_server;
+              root {{ site_dir }};
+              index index.html;
+              server_name _;
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+      notify: Restart Nginx
+
+    - name: Запуск и добавление Nginx в автозагрузку
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart Nginx
+      service:
+        name: nginx
+        state: restarted
