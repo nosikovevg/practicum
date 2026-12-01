@@ -6,7 +6,7 @@ on:
 
 
 env:
-  SERVER_HOST: '85.28.47.165'
+  SERVER_HOST: '${{ secrets.HOST }}'
   SERVER_USER: root
   SERVER_PATH: /var/www/trur/
 
@@ -21,7 +21,7 @@ jobs:
       # Setup key
       - run: set -eu
       - run: mkdir "$HOME/.ssh"
-      - run: echo "${{ secrets.PKEY }}" > "$HOME/.ssh/key"
+      - run: echo "${{ secrets.PRIVATE_KEY }}" > "$HOME/.ssh/key"
       - run: chmod 600 "$HOME/.ssh/key"
      
       # Deploy
