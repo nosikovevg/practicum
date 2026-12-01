@@ -1,0 +1,29 @@
+name: Deploy with Ansible
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачивание репозитория
+        uses: actions/checkout@v4
+
+      - name: Настройка SSH-ключа
+        run: |
+          mkdir -p "$HOME/.ssh"
+          printf "%s\n" "${{ secrets.PRIVATE_KEY }}" > "$HOME/.ssh/key"
+          chmod 600 "$HOME/.ssh/key"
+
+      - name: Создание inventory-файла для Ansible
+        run: |
+          cat <<EOF > inventory.ini
+          [webservers]
+          ${{ secrets.HOST }} ansible_user=root ansible_ssh_private_key_file=$HOME/.ssh/key
+          EOF
+
+      - name: Запуск Ansible Playbook
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+        run: ansible-playbook -i inventory.ini 20-githubclone/deploy.yml
