@@ -15,7 +15,7 @@ jobs:
 
       - name: Проверка и установка rsync по SSH
         run: |
-          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no root@${{ secrets.HOST }} "
+          ssh -vvv -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no root@${{ secrets.HOST }} "
             if ! command -v rsync &> /dev/null; then
               echo 'rsync не найден. Устанавливаем...'
               apt-get update && apt-get install -y rsync
