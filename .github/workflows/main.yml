@@ -26,4 +26,4 @@ jobs:
       - name: Запуск Ansible Playbook
         env:
           ANSIBLE_HOST_KEY_CHECKING: "False"
-        run: ansible-playbook -i inventory.ini 20-githubclone/deploy.yml
+        run: -vvv ansible-playbook -i inventory.ini 20-githubclone/deploy.yml
