@@ -1,4 +1,4 @@
-name: Check and Install rsync via SSH Key
+name: Check and Install rsync via SSH Key++
 
 on:
   workflow_dispatch:
